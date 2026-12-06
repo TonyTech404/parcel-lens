@@ -188,3 +188,17 @@ nothing, and the zoom was dropped without an error.
 **What replaced it.** The effect also depends on the model version, so it runs again right after
 the map is created (effects run in declaration order) and registers for the ready event then.
 Checked by screenshotting the cold deep link again.
+
+### 13. A live site that was quietly writing template notes
+
+**What the AI did.** Uploaded the Worker secrets by piping each value out of `.env`.
+
+**How it was caught.** The health check said `"ai":"claude-haiku-5-5"`, but the first note on the
+deployed site was the template, labelled "The AI call failed". No usage row had been written, so
+the call had thrown before it returned. `wrangler tail` showed `401 Invalid bearer token`. The API
+key in `.env` is wrapped in quotes; dotenv strips them, the shell pipe did not, so the secret was
+the key with quote characters around it.
+
+**What replaced it.** The secrets were re-uploaded with quotes stripped, checked by asking the live
+site for a note (Claude, 17 numbers checked). The fallback did its job: the visitor got a correct
+note, clearly labelled, instead of an error.
