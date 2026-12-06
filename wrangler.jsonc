@@ -1,0 +1,23 @@
+// One Worker serves the web app (static assets) and the API (/api/*).
+// Secrets, set with `wrangler secret put`: DATABASE_URL (fallback), ANTHROPIC_API_KEY.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "parcel-lens",
+  "main": "api/src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Run next to the database (Neon, AWS us-east-2) rather than next to each visitor:
+  // a record view makes several queries, and each one would otherwise cross an ocean.
+  "placement": { "mode": "targeted", "region": "aws:us-east-2" },
+  "routes": [{ "pattern": "parcels.buildwithanthony.com", "custom_domain": true }],
+  // Pooled, warm connections to Neon. Query caching is off; map tiles are cached at the edge instead.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "2beb1f83ad7c456181dbf994008c2708" }],
+  "observability": { "enabled": true },
+  "vars": { "AI_MODEL": "claude-haiku-5-5", "DAILY_AI_LIMIT": "500" }
+}
