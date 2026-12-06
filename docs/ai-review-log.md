@@ -202,3 +202,19 @@ the key with quote characters around it.
 **What replaced it.** The secrets were re-uploaded with quotes stripped, checked by asking the live
 site for a note (Claude, 17 numbers checked). The fallback did its job: the visitor got a correct
 note, clearly labelled, instead of an error.
+
+### 14. A health check that passed one second too early
+
+**What the AI wrote.** The usual PostGIS compose health check, `pg_isready -U parcels`, with the
+app waiting on it. It worked on this Mac.
+
+**How it was caught.** The first CI run: the end-to-end job's app container exited with
+`ECONNREFUSED` one second after the database was reported healthy. On first start the postgres
+image runs a temporary server for its init scripts (PostGIS here), on the Unix socket only, then
+restarts. A socket check sees that server. Polling both checks once a second against a fresh
+container showed it plainly: socket ready for four seconds, then down, then up; TCP ready only at
+the end. Locally the app had happened to start later.
+
+**What replaced it.** The check runs over TCP (`-h 127.0.0.1`), which the temporary server does not
+listen on. The app also got a compose health check at 3 seconds, so `--wait` and the pipeline do
+not wait on the image's 30-second interval.

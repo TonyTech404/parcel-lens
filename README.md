@@ -112,7 +112,7 @@ More in [docs/architecture.md](docs/architecture.md) and the reasoning behind ea
 ## Built with AI, checked by a person
 
 Most of the code was typed by Claude Code. [docs/ai-review-log.md](docs/ai-review-log.md) records
-13 places where the AI-written code or the AI's first assumption was wrong, how each was caught,
+14 places where the AI-written code or the AI's first assumption was wrong, how each was caught,
 and what replaced it: an "80% range" that covered 75%, a materialised view that would never
 finish, a filter that silently returned zero rows, a CI check that could never pass, notes that
 quietly fell back to templates in production. It also lists the ML decisions made up front because
