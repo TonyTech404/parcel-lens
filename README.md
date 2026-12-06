@@ -7,7 +7,7 @@ from the database, and a React map shows where each home sits against the model.
 short analyst note for any home, and every number in the note is checked against the record before
 it is shown.
 
-**Live: [parcels.buildwithanthony.com](https://parcels.buildwithanthony.com)** · [Walkthrough video (1:54, narrated)](https://github.com/TonyTech404/parcel-lens/releases/download/v1.0.0/parcel-lens-walkthrough.mp4) · [How good is the model?](https://parcels.buildwithanthony.com/model) · [AI review log](docs/ai-review-log.md)
+**Live: [parcels.buildwithanthony.com](https://parcels.buildwithanthony.com)** · [Walkthrough video (1:57, narrated)](https://github.com/TonyTech404/parcel-lens/releases/download/v1.0.0/parcel-lens-walkthrough.mp4) · [How good is the model?](https://parcels.buildwithanthony.com/model) · [AI review log](docs/ai-review-log.md)
 
 ![A home in McKinney: the county value, the model's estimate and 80% range, what moves the estimate, and six comparable homes on the map](docs/screenshots/record.png)
 
