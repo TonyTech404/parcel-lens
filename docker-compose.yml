@@ -1,0 +1,49 @@
+# Local stack: PostGIS plus the app. Load data with the pipeline service:
+#   docker compose up -d --wait
+#   docker compose run --rm pipeline all                       # whole county, ~20 minutes
+#   PARCELS_CITY=Anna PARCELS_ROUNDS=150 docker compose run --rm pipeline all   # one city, ~2 minutes
+# Analyst notes use Claude when ANTHROPIC_API_KEY is set in your shell or .env, the template otherwise.
+services:
+  db:
+    image: postgis/postgis:17-3.5-alpine
+    environment:
+      POSTGRES_USER: parcels
+      POSTGRES_PASSWORD: parcels
+      POSTGRES_DB: parcels
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parcels"]
+      interval: 2s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8787:8787"
+    environment:
+      DATABASE_URL: postgres://parcels:parcels@db:5432/parcels
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-haiku-5-5}
+      DAILY_AI_LIMIT: ${DAILY_AI_LIMIT:-500}
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: pipeline/Dockerfile
+    profiles: [pipeline]
+    depends_on:
+      app:
+        condition: service_healthy   # the app runs the migrations on start
+    environment:
+      DIRECT_DATABASE_URL: postgres://parcels:parcels@db:5432/parcels
+      PARCELS_CITY: ${PARCELS_CITY:-}
+      PARCELS_ROUNDS: ${PARCELS_ROUNDS:-}
+    volumes:
+      - ./data:/app/data
+
+volumes:
+  pgdata:
