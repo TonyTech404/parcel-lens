@@ -163,3 +163,28 @@ copying given facts into prose needs no reasoning) and the cap is 2,000 tokens. 
 refused answer is now a rejected draft that gets the one retry, not an exception, and its stop
 reason is logged. After the change, five of five test notes passed the checker on the first draft,
 in about 2 seconds each.
+
+### 11. A CI check that could never pass
+
+**What the AI wrote.** The end-to-end job found a home to query with `/api/search?q=st`.
+
+**How it was caught.** Running the same commands by hand against the Docker stack before pushing.
+Search returned an empty list, so the next line failed on index 0. The search endpoint ignores
+terms shorter than three characters, a rule the same AI had written an hour earlier.
+
+**What replaced it.** `q=100`, which matches house numbers in every city, checked against the
+loaded sample before it went into the workflow.
+
+### 12. Shared links opened the record but not the map
+
+**What the AI wrote.** An effect that zooms the map to the selected parcel, deferring with
+`map.current?.once('pl:ready', ...)` when the map is still loading.
+
+**How it was caught.** The README screenshot of a shared record link (`/p/325008`) showed the panel
+filled in over the whole-county view. On a cold load the record request can finish before the
+overview request that creates the map, so `map.current` was still null, the optional chain did
+nothing, and the zoom was dropped without an error.
+
+**What replaced it.** The effect also depends on the model version, so it runs again right after
+the map is created (effects run in declaration order) and registers for the ready event then.
+Checked by screenshotting the cold deep link again.

@@ -135,7 +135,8 @@ export function MapView({ mode, modelVersion, selected, comps, onSelect }: Props
     };
     if (ready.current) apply();
     else map.current?.once('pl:ready', apply);
-  }, [mode]);
+    // modelVersion: re-run once the map exists, in case the mode changed before it did.
+  }, [mode, modelVersion]);
 
   // Selected parcel and its comps.
   useEffect(() => {
@@ -163,7 +164,9 @@ export function MapView({ mode, modelVersion, selected, comps, onSelect }: Props
     };
     if (ready.current) apply();
     else map.current?.once('pl:ready', apply);
-  }, [selected, comps]);
+    // modelVersion: on a deep link the record can arrive before the map is created, so the
+    // selection is applied again once it is (effects run in order, after the map effect).
+  }, [selected, comps, modelVersion]);
 
   // MapLibre's stylesheet sets position: relative on the map element (and beats layered utilities),
   // so the positioning lives on a wrapper.
