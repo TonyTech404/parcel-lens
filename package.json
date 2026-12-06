@@ -1,0 +1,29 @@
+{
+  "name": "parcel-lens",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "api",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev -w api & npm run dev -w web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "deploy": "npm run build -w web && wrangler deploy --var GIT_SHA:$(git rev-parse --short HEAD)"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "postgres": "^4.1.1",
+    "wrangler": "^4.166.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261201.1": true,
+    "esbuild@0.28.2": true
+  }
+}
