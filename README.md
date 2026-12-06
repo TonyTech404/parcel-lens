@@ -7,7 +7,7 @@ from the database, and a React map shows where each home sits against the model.
 short analyst note for any home, and every number in the note is checked against the record before
 it is shown.
 
-**Live: [parcels.buildwithanthony.com](https://parcels.buildwithanthony.com)** · [How good is the model?](https://parcels.buildwithanthony.com/model) · [AI review log](docs/ai-review-log.md)
+**Live: [parcels.buildwithanthony.com](https://parcels.buildwithanthony.com)** · [Walkthrough video (1:54, narrated)](https://github.com/TonyTech404/parcel-lens/releases/download/v1.0.0/parcel-lens-walkthrough.mp4) · [How good is the model?](https://parcels.buildwithanthony.com/model) · [AI review log](docs/ai-review-log.md)
 
 ![A home in McKinney: the county value, the model's estimate and 80% range, what moves the estimate, and six comparable homes on the map](docs/screenshots/record.png)
 
@@ -112,7 +112,7 @@ More in [docs/architecture.md](docs/architecture.md) and the reasoning behind ea
 ## Built with AI, checked by a person
 
 Most of the code was typed by Claude Code. [docs/ai-review-log.md](docs/ai-review-log.md) records
-13 places where the AI-written code or the AI's first assumption was wrong, how each was caught,
+15 places where the AI-written code or the AI's first assumption was wrong, how each was caught,
 and what replaced it: an "80% range" that covered 75%, a materialised view that would never
 finish, a filter that silently returned zero rows, a CI check that could never pass, notes that
 quietly fell back to templates in production. It also lists the ML decisions made up front because
@@ -151,7 +151,10 @@ npm test                             # number checker, notes, and the API agains
 ```
 
 CI runs both, plus an end-to-end job: PostGIS in Docker, the app image, the pipeline on one city
-from a fresh download, then queries against the loaded data.
+from a fresh download, then queries against the loaded data. TxGIO's CDN refuses GitHub's runners,
+so that job takes the parcel outlines from a [one-city extract](https://github.com/TonyTech404/parcel-lens/releases/tag/data-anna-2026)
+of the same public-domain file (parcel id and outline only); the values still come live from the
+Texas Open Data Portal.
 
 ## Data
 

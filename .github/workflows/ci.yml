@@ -47,6 +47,10 @@ jobs:
     env:
       PARCELS_CITY: Anna
       PARCELS_ROUNDS: "150"
+      # TxGIO's CDN returns 403 to GitHub-hosted runners, so the parcel outlines come from a
+      # one-city extract of the same public-domain file (id and outline only). Values still
+      # come live from the Texas Open Data Portal.
+      PARCELS_ZIP_URL: https://github.com/TonyTech404/parcel-lens/releases/download/data-anna-2026/stratmap26-landparcels_48085_anna.zip
     steps:
       - uses: actions/checkout@v4
       - name: Start PostGIS and the app

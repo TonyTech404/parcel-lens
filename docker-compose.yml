@@ -13,9 +13,11 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U parcels"]
+      # Over TCP: during first-run init the image runs a temporary server on the Unix socket only,
+      # which a socket check would report as ready just before it restarts.
+      test: ["CMD-SHELL", "pg_isready -U parcels -h 127.0.0.1"]
       interval: 2s
-      retries: 30
+      retries: 60
 
   app:
     build: .
@@ -29,6 +31,10 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-claude-haiku-5-5}
       DAILY_AI_LIMIT: ${DAILY_AI_LIMIT:-500}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/api/health"]
+      interval: 3s
+      retries: 40
 
   pipeline:
     build:
@@ -42,6 +48,7 @@ services:
       DIRECT_DATABASE_URL: postgres://parcels:parcels@db:5432/parcels
       PARCELS_CITY: ${PARCELS_CITY:-}
       PARCELS_ROUNDS: ${PARCELS_ROUNDS:-}
+      PARCELS_ZIP_URL: ${PARCELS_ZIP_URL:-}
     volumes:
       - ./data:/app/data
 
