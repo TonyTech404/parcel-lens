@@ -15,6 +15,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import time
 import zipfile
 from datetime import datetime, timezone
@@ -27,6 +28,9 @@ PARCELS_ZIP = (
     "https://data.geographic.texas.gov/1d33dafb-6e9c-40ac-887d-f4577909ed9b/"
     "resources/stratmap26-landparcels_48085_lp.zip"
 )
+# TxGIO's CDN refuses cloud CI runners, so CI points this at a one-city extract of the same
+# public-domain file (parcel id and outline only), published as a release asset of this repo.
+PARCELS_ZIP_URL = os.environ.get("PARCELS_ZIP_URL") or PARCELS_ZIP
 
 # Columns requested from CCAD. Deliberately excludes every owner*/taxagent* column.
 CAD_COLUMNS = [
@@ -111,7 +115,7 @@ def fetch_parcels(out_dir: Path) -> Path:
         return shp
     out_dir.mkdir(parents=True, exist_ok=True)
     zpath = out_dir / "parcels.zip"
-    with _get(PARCELS_ZIP, headers=BROWSER_HEADERS, stream=True) as r, zpath.open("wb") as f:
+    with _get(PARCELS_ZIP_URL, headers=BROWSER_HEADERS, stream=True) as r, zpath.open("wb") as f:
         for chunk in r.iter_content(1 << 20):
             f.write(chunk)
     with zipfile.ZipFile(zpath) as z:
@@ -133,7 +137,7 @@ def run(data_dir: Path) -> dict:
         "sources": [
             {"name": "ccad_2026", "url": CAD_DATASET, "where": CAD_WHERE, "file": cad.name,
              "rows": cad_rows, "sha256": sha256(cad)},
-            {"name": "txgio_parcels_2026", "url": PARCELS_ZIP, "file": str(shp.relative_to(raw)),
+            {"name": "txgio_parcels_2026", "url": PARCELS_ZIP_URL, "file": str(shp.relative_to(raw)),
              "sha256": sha256(shp)},
         ],
     }

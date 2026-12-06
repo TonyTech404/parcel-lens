@@ -48,6 +48,7 @@ services:
       DIRECT_DATABASE_URL: postgres://parcels:parcels@db:5432/parcels
       PARCELS_CITY: ${PARCELS_CITY:-}
       PARCELS_ROUNDS: ${PARCELS_ROUNDS:-}
+      PARCELS_ZIP_URL: ${PARCELS_ZIP_URL:-}
     volumes:
       - ./data:/app/data
 

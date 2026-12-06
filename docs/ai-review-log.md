@@ -218,3 +218,18 @@ the end. Locally the app had happened to start later.
 **What replaced it.** The check runs over TCP (`-h 127.0.0.1`), which the temporary server does not
 listen on. The app also got a compose health check at 3 seconds, so `--wait` and the pipeline do
 not wait on the image's 30-second interval.
+
+### 15. Entry 4 was only half right
+
+**What the AI concluded.** That TxGIO's 403 was about request headers, not location (entry 4).
+True from this Mac.
+
+**How it was caught.** With the health check fixed, the CI end-to-end job got through the CCAD
+download and then hit `403 Forbidden` from TxGIO's CloudFront, with the same browser headers. The
+CDN refuses requests from GitHub-hosted runners. Headers were necessary, not sufficient.
+
+**What replaced it.** `PARCELS_ZIP_URL` lets a run take the parcel file from elsewhere. CI uses a
+one-city extract (Anna, 11,285 parcels) published as a release asset of this repo. The first cut
+of that extract kept every column of the source file, including owner names and mailing
+addresses, which this project never stores; it was rebuilt with only the parcel id and outline
+before it was published.
