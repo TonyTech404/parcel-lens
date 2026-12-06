@@ -15,7 +15,8 @@ const get = async <T>(path: string, init?: RequestInit) => {
   return { status: res.status, body: (await res.json()) as T, res };
 };
 
-describe.skipIf(!url)('API against the database', () => {
+// The CI database is a Neon branch that scales to zero; the first query can wait for it to wake.
+describe.skipIf(!url)('API against the database', { timeout: 20_000 }, () => {
   afterAll(closeShared);
 
   let sample: Property;
